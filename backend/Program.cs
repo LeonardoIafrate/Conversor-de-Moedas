@@ -1,3 +1,5 @@
+using backend.Clients;
+using backend.Interfaces;
 using ConversorDeMoedas.Api.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,9 +11,10 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
+builder.Services.AddHttpClient<IAwesomeApiClient, AwesomeApiClient>(c => c.BaseAddress = new Uri("https://economia.awesomeapi.com.br/"));
+
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 

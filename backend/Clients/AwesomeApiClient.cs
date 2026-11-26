@@ -1,0 +1,22 @@
+using backend.Dtos;
+using backend.Interfaces;
+
+namespace backend.Clients
+{
+    public class AwesomeApiClient(HttpClient http) : IAwesomeApiClient
+    {
+        public async Task<AwesomeApiCotacaoDto?> ObterCotacaoAtualAsync(string origem, string destino)
+        {
+            var resposta = await http.GetFromJsonAsync<Dictionary<string, AwesomeApiCotacaoDto>>($"json/last/{origem}-{destino}");
+
+            return resposta?.GetValueOrDefault($"{origem}{destino}");
+        }
+
+        public async Task<IReadOnlyList<AwesomeApiCotacaoDto>> ObterHistoricoAsync(string origem, string destino, int dias)
+        {
+            var resposta = await http.GetFromJsonAsync<List<AwesomeApiCotacaoDto>>($"json/daily/{origem}-{destino}/{dias}");
+
+            return resposta ?? [];
+        }
+    }
+}
