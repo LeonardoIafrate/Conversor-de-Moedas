@@ -1,6 +1,6 @@
-using backend.Dtos;
+using ConversorDeMoedas.Api.Dtos;
 
-namespace backend.Interfaces;
+namespace ConversorDeMoedas.Api.Interfaces;
 public interface IAwesomeApiClient
 {
     Task<AwesomeApiCotacaoDto?> ObterCotacaoAtualAsync(string origem, string destino);

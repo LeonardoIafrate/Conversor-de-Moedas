@@ -1,7 +1,7 @@
-using backend.Dtos;
-using backend.Interfaces;
+using ConversorDeMoedas.Api.Dtos;
+using ConversorDeMoedas.Api.Interfaces;
 
-namespace backend.Clients
+namespace ConversorDeMoedas.Api.Clients
 {
     public class AwesomeApiClient(HttpClient http) : IAwesomeApiClient
     {

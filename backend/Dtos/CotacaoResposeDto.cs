@@ -1,7 +1,8 @@
-namespace backend.Dtos;
+namespace ConversorDeMoedas.Api.Dtos;
 
-public record CotacaoResposeDto(
+public record CotacaoResponseDto(
     string MoedaOrigem,
     string MoedaDestino,
-    decimal valor
+    decimal valor,
+    DateTime DataConsulta
 );

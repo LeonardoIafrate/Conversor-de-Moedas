@@ -1,4 +1,4 @@
-namespace backend.Dtos;
+namespace ConversorDeMoedas.Api.Dtos;
 
 public record ConversaoResponseDto(
     string MoedaOrigem,

@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace backend.Dtos;
+namespace ConversorDeMoedas.Api.Dtos;
 public record AwesomeApiCotacaoDto(
     [property: JsonPropertyName("code")] string Code,
     [property: JsonPropertyName("codein")] string CodeIn,

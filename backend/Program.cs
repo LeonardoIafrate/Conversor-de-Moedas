@@ -1,5 +1,6 @@
-using backend.Clients;
-using backend.Interfaces;
+using ConversorDeMoedas.Api.Clients;
+using ConversorDeMoedas.Api.Interfaces;
+using ConversorDeMoedas.Api.Repository;
 using ConversorDeMoedas.Api.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,6 +14,7 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddHttpClient<IAwesomeApiClient, AwesomeApiClient>(c => c.BaseAddress = new Uri("https://economia.awesomeapi.com.br/"));
 
+builder.Services.AddScoped<ICotacaoRepository, CotacaoRepository>();
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
