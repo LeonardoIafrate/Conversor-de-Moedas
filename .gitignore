@@ -1,0 +1,47 @@
+# ============================================================
+# Conversor de Moedas: frontend (React/Vite) + backend (ASP.NET)
+# ============================================================
+
+# ---------- .NET (backend) ----------
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+*.rsuser
+.vs/
+TestResults/
+*.nupkg
+
+# Banco SQLite local (gerado ao rodar as migrations)
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+
+# Configurações locais com segredos
+appsettings.*.local.json
+.env
+.env.*
+!.env.example
+
+# ---------- Node / Vite (frontend) ----------
+node_modules/
+dist/
+dist-ssr/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+logs/
+*.log
+
+# ---------- Editores e sistema ----------
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
