@@ -52,6 +52,56 @@ public class CotacaoService(
         }
     }
 
+    public async Task<IReadOnlyList<CotacaoAtualDto>> ObterCotacoesAtuaisAsync(IEnumerable<string> moedas)
+    {
+        // Normaliza: maiúsculas, sem repetidas, sem BRL (BRL-BRL não existe na AwesomeAPI)
+        // e em ordem, para que "usd,eur" e "EUR,USD" usem a mesma chave de cache.
+        var lista = moedas
+            .Select(m => m.ToUpperInvariant())
+            .Where(m => m != "BRL")
+            .Distinct()
+            .Order()
+            .ToList();
+
+        if (lista.Count == 0)
+            return [];
+
+        var chave = $"cotacoes:{string.Join(",", lista)}";
+
+        if (cache.TryGetValue(chave, out IReadOnlyList<CotacaoAtualDto>? emCache) && emCache is not null)
+            return emCache;
+
+        try
+        {
+            var daApi = await client.ObterCotacoesAsync(lista);
+
+            // Guarda no histórico (todas as cotações são em relação ao BRL)
+            await repository.AdicionarVariosAsync(daApi.Select(d => d.ToEntity(d.Code, "BRL")));
+
+            var resposta = daApi
+                .Select(d => d.ToCotacaoAtualDto())
+                .OrderBy(c => c.Moeda)
+                .ToList();
+
+            cache.Set(chave, resposta, TimeSpan.FromMinutes(1));
+            return resposta;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
+        {
+            logger.LogWarning(ex, "Falha ao consultar as cotações {Moedas}", string.Join(",", lista));
+
+            // Reserva: a última cotação salva de cada moeda (sem variação, que não é guardada)
+            var resposta = new List<CotacaoAtualDto>();
+            foreach (var moeda in lista)
+            {
+                var ultima = await repository.ObterUltimaAsync(moeda, "BRL");
+                if (ultima is not null)
+                    resposta.Add(ultima.ToCotacaoAtual());
+            }
+            return resposta;
+        }
+    }
+
     public async Task<IReadOnlyList<CotacaoResponseDto>> ObterHistoricoAsync(string origem, string destino, int dias)
     {
         origem = origem.ToUpperInvariant();
@@ -84,4 +134,6 @@ public class CotacaoService(
         var doBanco = await repository.ObterHistoricoAsync(origem, destino, ate.AddDays(-dias), ate);
         return doBanco.Select(c => c.ToDto()).ToList();
     }
+
+    
 }

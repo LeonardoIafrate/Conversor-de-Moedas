@@ -12,5 +12,6 @@ namespace ConversorDeMoedas.Api.Interfaces
         Task AdicionarAsync(Cotacao cotacao);
         Task<Cotacao?> ObterUltimaAsync(string origem, string destino);
         Task<IReadOnlyList<Cotacao>> ObterHistoricoAsync(string origem, string destino, DateTime de, DateTime ate);
+        Task AdicionarVariosAsync(IEnumerable<Cotacao> cotacoes);
     }
 }

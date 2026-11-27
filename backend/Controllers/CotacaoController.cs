@@ -42,5 +42,19 @@ public class CotacaoController(ICotacaoService service) : ControllerBase
         return Ok(await service.ObterHistoricoAsync(origem, destino, dias));
     }
 
+    [HttpGet]
+    public async Task<IActionResult> Listar([FromQuery] string moedas)
+    {
+        var lista = moedas.Split(",", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+        if(lista.Length is 0 or > 30)
+            return BadRequest("Informe de 1 a 20 moedas, ex: ? moedas=USD,EUR.");
+
+        if(lista.Any(m => !MoedaValida(m)))
+            return BadRequest("Use códigos de 3 letras, ex: USD, BRL.");
+
+        return Ok(await service.ObterCotacoesAtuaisAsync(lista));
+    }
+
     private static bool MoedaValida(string m) => m.Length == 3 && m.All(char.IsLetter);
 }

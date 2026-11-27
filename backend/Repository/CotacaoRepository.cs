@@ -27,5 +27,11 @@ namespace ConversorDeMoedas.Api.Repository
                 .Where(c => c.MoedaOrigem == origem && c.MoedaDestino == destino)
                 .OrderByDescending(c => c.DataConsulta)
                 .FirstOrDefaultAsync();
+
+        public async Task AdicionarVariosAsync(IEnumerable<Cotacao> cotacoes)
+        {
+            contexto.Cotacoes.AddRange(cotacoes);
+            await contexto.SaveChangesAsync();
+        }
     }
 }
