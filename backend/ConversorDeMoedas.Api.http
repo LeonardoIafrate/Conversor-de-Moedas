@@ -1,6 +1,31 @@
-@ConversorDeMoedas.Api_HostAddress = http://localhost:5154
+@host = http://localhost:5154
 
-GET {{ConversorDeMoedas.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### 1. Cotação atual (esperado: 200 com moedaOrigem, moedaDestino, valor e dataConsulta)
+GET {{host}}/api/cotacoes/USD/BRL
 
-###
+### 2. Repetir logo em seguida (esperado: a MESMA dataConsulta, porque veio do cache)
+GET {{host}}/api/cotacoes/USD/BRL
+
+### 3. Minúsculas (esperado: 200, o service converte para maiúsculas)
+GET {{host}}/api/cotacoes/eur/brl
+
+### 4. Cripto (esperado: 200 com o valor do BTC em reais)
+GET {{host}}/api/cotacoes/BTC/BRL
+
+### 5. Conversão (esperado: 200 com valorOriginal, valorConvertido e taxa)
+GET {{host}}/api/cotacoes/converter?de=USD&para=BRL&valor=100.50
+
+### 6. Histórico (esperado: 200 com uma lista em ordem do mais antigo para o mais novo)
+GET {{host}}/api/cotacoes/USD/BRL/historico?dias=7
+
+### 7. Moeda inválida (esperado: 400)
+GET {{host}}/api/cotacoes/US/BRL
+
+### 8. Valor zero (esperado: 400)
+GET {{host}}/api/cotacoes/converter?de=USD&para=BRL&valor=0
+
+### 9. Dias fora do limite (esperado: 400)
+GET {{host}}/api/cotacoes/USD/BRL/historico?dias=40
+
+### 10. Moeda que não existe (esperado: 404)
+GET {{host}}/api/cotacoes/XYZ/BRL
