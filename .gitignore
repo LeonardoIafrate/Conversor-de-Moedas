@@ -25,6 +25,8 @@ appsettings.*.local.json
 .env
 .env.*
 !.env.example
+# .env.development só tem a URL local da API (sem segredos), então vai para o git
+!.env.development
 
 # ---------- Node / Vite (frontend) ----------
 node_modules/

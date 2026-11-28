@@ -47,7 +47,7 @@ public class CotacaoController(ICotacaoService service) : ControllerBase
     {
         var lista = moedas.Split(",", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
-        if(lista.Length is 0 or > 30)
+        if(lista.Length is 0 or > 20)
             return BadRequest("Informe de 1 a 20 moedas, ex: ? moedas=USD,EUR.");
 
         if(lista.Any(m => !MoedaValida(m)))

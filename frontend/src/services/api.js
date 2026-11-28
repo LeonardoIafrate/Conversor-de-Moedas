@@ -3,46 +3,34 @@ import axios from 'axios'
 // Instância do Axios apontando para a AwesomeAPI (gratuita, sem chave).
 // Docs: https://docs.awesomeapi.com.br/api-de-moedas
 export const api = axios.create({
-  baseURL: 'https://economia.awesomeapi.com.br/json',
+  baseURL: import.meta.env.VITE_API_URL,
   timeout: 10000,
 })
 
+const toMs = (iso) => Date.parse(/Z|[+-]\d\d:\d\d$/.test(iso) ? iso : `${iso}Z`)
 /**
- * Busca a última cotação de várias moedas em relação ao Real.
- * Ex.: GET /last/USD-BRL,EUR-BRL
- * @param {string[]} codes códigos das moedas (sem o BRL)
+ * última cotação de várias moedas em relação ao Real.
+ * GET /api/cotacoes?moedas=USD,EUR
  * @returns {Promise<Record<string, object>>} mapa { USD: {...}, EUR: {...} }
  */
+
+
 export async function fetchLatestRates(codes) {
-  const pairs = codes.map((code) => `${code}-BRL`).join(',')
-  const { data } = await api.get(`/last/${pairs}`)
+  const { data } = await api.get(`/cotacoes`, {params: {moedas: codes.join(',')}})
 
   // A resposta vem com chaves como "USDBRL"; normalizamos para "USD".
   return Object.fromEntries(
-    Object.values(data).map((quote) => [
-      quote.code,
-      {
-        code: quote.code,
-        name: quote.name,
-        bid: Number(quote.bid),
-        ask: Number(quote.ask),
-        high: Number(quote.high),
-        low: Number(quote.low),
-        pctChange: Number(quote.pctChange),
-        timestamp: Number(quote.timestamp) * 1000,
-      },
-    ]),
+    data.map((c) => [c.moeda, { code: c.moeda, bid: c.valor, pctChange: c.variacao, timestamp: toMs(c.dataConsulta)},]),
   )
 }
 
 /**
- * Histórico diário de fechamento de uma moeda em relação ao Real.
- * Ex.: GET /daily/USD-BRL/15
+ * Histórico de uma moeda em BRL.
+ * GET /api/cotacoes/USD/BRL/historico?dias=15
  * @returns {Promise<{ timestamp: number, bid: number }[]>} do mais antigo ao mais recente
  */
 export async function fetchDailyHistory(code, days = 15) {
-  const { data } = await api.get(`/daily/${code}-BRL/${days}`)
+  const { data } = await api.get(`/cotacoes/${code}/BRL/historico`, {params: { dias : days } })
   return data
-    .map((item) => ({ timestamp: Number(item.timestamp) * 1000, bid: Number(item.bid) }))
-    .reverse()
+    .map((c) => ({ timestamp: toMs(c.dataConsulta), bid: c.valor}))
 }

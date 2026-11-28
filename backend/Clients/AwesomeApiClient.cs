@@ -23,7 +23,7 @@ namespace ConversorDeMoedas.Api.Clients
         {
             var pares = string.Join(",", moedas.Select(m => $"{m}-BRL"));
             var resposta = await http.GetFromJsonAsync<Dictionary<string, AwesomeApiCotacaoDto>>($"json/last/{pares}");
-        
+
             return resposta?.Values.ToList() ?? [];
         }
     }

@@ -13,7 +13,13 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
-builder.Services.AddHttpClient<IAwesomeApiClient, AwesomeApiClient>(c => c.BaseAddress = new Uri("https://economia.awesomeapi.com.br/"));
+builder.Services.AddHttpClient<IAwesomeApiClient, AwesomeApiClient>(c =>
+{
+    c.BaseAddress = new Uri("https://economia.awesomeapi.com.br/");
+    // O HttpClient não envia User-Agent por padrão, e a AwesomeAPI pode responder 429
+    // a requisições sem identificação. O navegador sempre envia um.
+    c.DefaultRequestHeaders.UserAgent.ParseAdd("ConversorDeMoedas/1.0");
+});
 
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<ICotacaoService, CotacaoService>();
